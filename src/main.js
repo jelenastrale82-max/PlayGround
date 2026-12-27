@@ -67,9 +67,10 @@ function update(dt){frame++
  bullets.forEach(b=>{b.x+=b.dx*speedScale;b.z+=b.dz*speedScale;b.life-=speedScale;peds.forEach(p=>{if(p.alive&&Math.hypot(p.x-b.x,p.z-b.z)<10){p.alive=false;b.life=0;player.wanted=Math.min(6,player.wanted+.8)}})});
  for(let i=bullets.length-1;i>=0;i--)if(bullets[i].life<=0)bullets.splice(i,1)
  if(player.wanted>0&&frame%300===0)player.wanted=Math.max(0,player.wanted-.15)
- if(Math.hypot(player.x-mission.x,player.z-mission.z)<55&&missionState===0){missionState=1;player.money+=500;missionText='MISSION PASSED  +$500';mission.x=420;mission.z=660}
- else if(Math.hypot(player.x-mission.x,player.z-mission.z)<55&&missionState===1){missionState=2;player.money+=1000;missionText='CITY CLEANUP  Complete';mission.x=0;mission.z=0}
- if(player.hp<=0){player.hp=100;player.money=Math.max(0,player.money-100);player.x=0;player.z=0;player.inCar=false;player.wanted=0}
+ if(Math.hypot(player.x-mission.x,player.z-mission.z)<55&&missionState===0){missionState=1;player.money+=500;player.armor=50;missionText='MISSION PASSED  +$500  |  Collect the armor deal';mission.x=420;mission.z=660}
+ else if(Math.hypot(player.x-mission.x,player.z-mission.z)<55&&missionState===1){missionState=2;player.money+=1000;missionText='DISTRICT CLEANUP COMPLETE  +$1000';mission.x=-420;mission.z=-630}
+ else if(Math.hypot(player.x-mission.x,player.z-mission.z)<55&&missionState===2){missionState=3;player.money+=2500;player.armor=100;missionText='FREE ROAM  |  $2500 bonus';mission.x=0;mission.z=0}
+ if(player.hp<=0){player.hp=100;player.armor=25;player.money=Math.max(0,player.money-100);player.x=0;player.z=0;player.inCar=false;player.wanted=0;missionText='WASTED  — Hospital fee $100'}
  cam.x+=(player.x-cam.x)*.08*speedScale;cam.y+=(player.z-cam.y)*.08*speedScale
  cam.ang=-player.ang-Math.PI/2
 }
@@ -85,7 +86,7 @@ function render(){let now=performance.now(),dt=Math.min(33,now-last);last=now;up
  bullets.forEach(b=>{let s=project(b.x,5,b.z);ctx.fillStyle='#ffe084';ctx.beginPath();ctx.arc(s.x,s.y,3*s.scale,0,7);ctx.fill()})
  document.querySelector('#hpbar').style.width=player.hp+'%';document.querySelector('#arbar').style.width=player.armor+'%';document.querySelector('#money').textContent='$'+String(Math.floor(player.money)).padStart(6,'0');document.querySelector('#wanted').textContent='★'.repeat(Math.ceil(player.wanted))+'☆'.repeat(6-Math.ceil(player.wanted));document.querySelector('#mission').textContent=missionText
  drawMinimap();if(frame<100)document.querySelector('#loading').style.opacity=1-frame/100;else document.querySelector('#loading').style.display='none'
- requestAnimationAnimationFrame?null:null;requestAnimationFrame(render)
+ requestAnimationFrame(render)
 }
 
 function drawMinimap(){mctx.clearRect(0,0,180,180);mctx.fillStyle='#45514d';mctx.fillRect(0,0,180,180);mctx.strokeStyle='#303632';mctx.lineWidth=13;roads.forEach(r=>{let y=90+(r/1100)*85;mctx.beginPath();mctx.moveTo(5,y);mctx.lineTo(175,y);mctx.stroke();let x=90+(r/1100)*85;mctx.beginPath();mctx.moveTo(x,5);mctx.lineTo(x,175);mctx.stroke()});mctx.fillStyle='#f5c518';mctx.beginPath();mctx.arc(90+(mission.x/1100)*85,90+(mission.z/1100)*85,5,0,7);mctx.fill();mctx.save();mctx.translate(90+(player.x/1100)*85,90+(player.z/1100)*85);mctx.rotate(player.ang);mctx.fillStyle='#fff';mctx.beginPath();mctx.moveTo(0,-7);mctx.lineTo(5,6);mctx.lineTo(-5,6);mctx.closePath();mctx.fill();mctx.restore()}
